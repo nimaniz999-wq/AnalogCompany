@@ -1,0 +1,1234 @@
+<!doctype html><html><head><script>/* ===== ACAL: تقویم اصلی آنالوگ کمپانی — همهٔ اپ‌ها تاریخ را از همین‌جا می‌گیرند ===== */
+(function(){if(window.ACAL)return;
+const K='analog.cal',
+JM=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'],
+GM=['ژانویه','فوریه','مارس','آوریل','مه','ژوئن','ژوئیه','اوت','سپتامبر','اکتبر','نوامبر','دسامبر'],
+WDN=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+function g2j(gy,gm,gd){const g=[0,31,59,90,120,151,181,212,243,273,304,334],y2=gm>2?gy+1:gy;let d=355666+365*gy+~~((y2+3)/4)-~~((y2+99)/100)+~~((y2+399)/400)+gd+g[gm-1],jy=-1595+33*~~(d/12053);d%=12053;jy+=4*~~(d/1461);d%=1461;if(d>365){jy+=~~((d-1)/365);d=(d-1)%365}return[jy,d<186?1+~~(d/31):7+~~((d-186)/30),1+(d<186?d%31:(d-186)%30)]}
+function j2g(jy,jm,jd){jy+=1595;let d=-355668+365*jy+~~(jy/33)*8+~~((jy%33+3)/4)+jd+(jm<7?(jm-1)*31:(jm-7)*30+186),gy=400*~~(d/146097);d%=146097;if(d>36524){gy+=100*~~(--d/36524);d%=36524;if(d>=365)d++}gy+=4*~~(d/1461);d%=1461;if(d>365){gy+=~~((d-1)/365);d=(d-1)%365}let gd=d+1;const s=[0,31,(gy%4==0&&gy%100!=0)||gy%400==0?29:28,31,30,31,30,31,31,30,31,30,31];let gm=0;while(gm<13&&gd>s[gm]){gd-=s[gm];gm++}return[gy,gm,gd]}
+const rd=()=>{let o={};try{o=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}return{sys:o.sys==='g'?'g':'j',off:Math.round(+o.off)||0}};
+const A={K,g2j,j2g,WDN,
+ sys:()=>rd().sys, off:()=>rd().off,
+ cal:()=>rd().sys==='g'?'gregory':'persian',
+ name:()=>rd().sys==='g'?'میلادی':'شمسی',
+ MN:s=>(s||rd().sys)==='g'?GM:JM,
+ set(o){const c=Object.assign(rd(),o);try{localStorage.setItem(K,JSON.stringify(c))}catch(e){}return c},
+ device(){const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate(),12)},
+ today(){const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate()+rd().off,12)},
+ parts(d,s){s=s||rd().sys;return s==='g'?[d.getFullYear(),d.getMonth()+1,d.getDate()]:g2j(d.getFullYear(),d.getMonth()+1,d.getDate())},
+ make(y,m,d,s){s=s||rd().sys;const g=s==='g'?[y,m,d]:j2g(y,m,d);return new Date(g[0],g[1]-1,g[2],12)},
+ mdays(y,m,s){const a=A.make(y,m,1,s),b=m==12?A.make(y+1,1,1,s):A.make(y,m+1,1,s);return Math.round((b-a)/864e5)},
+ wd:d=>(d.getDay()+1)%7};
+window.ACAL=A})();
+</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>کتابخونه</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&family=Noto+Naskh+Arabic:wght@400;700&family=Mirza:wght@400;500;700&display=swap">
+<style>
+
+:root{
+  color-scheme:light;
+  --ink:#1d1b2b;--paper:#fff6e4;--cream:#f5ebd3;--muted:#6b6457;
+  --teal:#1f5b4f;--mustard:#e9a93a;--coral:#e2553a;--pink:#d9578f;--cyan:#5cb8c4;--plum:#3d2140;--navy:#1e3550;
+  --red:#c4402c;--green:#2f8f5b;--accent:#e2553a;--accent-ink:#1d1b2b;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:15px/1.75 Vazirmatn,Tahoma,sans-serif;direction:rtl;color:var(--ink);background:var(--paper)}
+body[data-page="intro"],body[data-page="input"]{background:var(--teal);color:var(--paper)}
+body[data-page="queue"]{background:var(--mustard);color:var(--ink)}
+body[data-page="box"]{background:var(--navy);color:var(--paper)}
+#app{max-width:1040px;margin:0 auto;padding-top:20px;padding-bottom:80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+p{margin:0}
+h2{margin:0}
+
+/* ===== ورودی ===== */
+#p-input{--hole:#17707a}
+.page{max-width:960px;margin:0 auto;text-align:center}
+.page[hidden]{display:none!important}
+.head{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:20px}
+.heading{display:inline-block;margin:0;font-weight:900;font-size:28px;padding:6px 24px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:12px;box-shadow:5px 5px 0 var(--ink);transform:rotate(-1deg)}
+.count{display:inline-block;min-width:28px;padding:0 9px;border-radius:99px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.hint{color:var(--muted);font-size:13px}
+.empty{opacity:.9;font-size:14px;grid-column:1/-1;padding:16px 0;font-weight:700}
+.empty.small{padding:6px 0;font-size:12px;grid-column:auto;font-weight:400}
+.panel{margin:0 auto;max-width:620px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:18px;text-align:start;box-shadow:6px 6px 0 var(--ink)}
+.panel .hint{text-align:center;margin-bottom:8px;color:var(--ink)}
+.panel .row{justify-content:center}
+#tray{width:100%;display:flex;flex-direction:column;align-items:center;margin-top:20px}
+
+/* buttons & inputs */
+.btn{font:inherit;font-weight:700;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:6px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.primary{background:var(--coral)}
+.btn.big{padding:10px 30px;font-size:17px;font-weight:900}
+.btn.small{padding:3px 12px;font-size:13px}
+.btn.plain{background:transparent;box-shadow:none;border-color:transparent;text-decoration:underline}
+.btn.danger-txt{color:var(--red);background:transparent;box-shadow:none;border-color:transparent}
+.btn.danger{background:var(--red);color:var(--paper)}
+textarea,input,select{font:inherit;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;width:100%}
+textarea{min-height:130px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.row select{width:auto}
+
+/* header & nav */
+.top{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.brand{display:inline-block;margin:0;font-weight:900;font-size:40px;line-height:1.2;color:var(--ink);background:var(--mustard);padding:4px 26px 6px;border:3px solid var(--ink);outline:2px dashed var(--ink);outline-offset:-9px;box-shadow:6px 6px 0 var(--coral);transform:rotate(-2deg)}
+.sub{opacity:.85;font-size:13.5px}
+.stats{opacity:.9;font-size:13px;font-variant-numeric:tabular-nums;font-weight:700}
+.pages{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0 26px}
+.pagetab{font:inherit;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:8px 18px;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.3;min-width:150px;box-shadow:4px 4px 0 var(--ink);transition:transform .12s}
+.pagetab:hover{transform:translate(-1px,-1px)}
+.pagetab b{font-weight:900;font-size:18px}
+.pagetab small{font-size:12px;color:var(--muted)}
+.pagetab.on{background:var(--coral)}
+.pagetab.on small{color:var(--ink)}
+
+/* poster tiles */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:20px;justify-content:center}
+.tile{position:relative;border-radius:8px;cursor:pointer;user-select:none;-webkit-user-select:none;min-width:0;text-align:center}
+.poster{aspect-ratio:2/3;border-radius:6px;background:var(--paper);border:3px solid var(--ink);display:grid;place-items:center;overflow:hidden;color:var(--ink);position:relative}
+.poster img{width:100%;height:100%;object-fit:cover;display:block}
+.poster svg{width:34px;height:34px}
+.tt{font-size:12.5px;font-weight:700;margin-top:9px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.grip,.edit,.unbox{position:absolute;background:var(--paper);border:2px solid var(--ink);border-radius:8px;width:26px;height:26px;display:grid;place-items:center;font-size:12px;color:var(--ink);line-height:1;padding:0;margin:0;z-index:4}
+.grip{top:6px;inset-inline-start:6px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.edit{top:6px;inset-inline-end:6px;cursor:pointer;font:inherit}
+.unbox{top:36px;inset-inline-end:6px;cursor:pointer;font:inherit;font-size:15px}
+.tick{position:absolute;top:40%;inset-inline-start:50%;transform:translate(-50%,-50%);background:var(--pink);color:var(--ink);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:900;pointer-events:none;border:3px solid var(--ink);z-index:3;box-shadow:2px 2px 0 var(--ink)}
+
+/* ===== صف اکران: تخته‌ی پونز ===== */
+.board{position:relative;border-radius:22px;padding:32px 24px 28px;background:var(--cyan);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink)}
+.board .grid{position:relative}
+#queue .tile{background:var(--paper);border:3px solid var(--ink);border-radius:6px;padding:10px 10px 12px;box-shadow:4px 4px 0 var(--ink);color:var(--ink);transition:transform .2s,box-shadow .2s}
+#queue .tile:nth-child(3n+1){transform:rotate(-1.6deg)}
+#queue .tile:nth-child(3n+2){transform:rotate(1.2deg)}
+#queue .tile:nth-child(3n){transform:rotate(-.6deg)}
+#queue .tile::before{content:'';position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:var(--pink);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);z-index:3}
+#queue .tile.sel{transform:translateY(-6px) scale(1.05) rotate(0);background:var(--mustard);box-shadow:7px 8px 0 var(--ink)}
+#queue .tt{font-weight:900;font-size:13.5px}
+#queue .poster{background:var(--cream);border-width:2px}
+.selbar{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:10px 16px;margin-bottom:18px;box-shadow:4px 4px 0 var(--ink)}
+.selbar span{font-weight:700}
+
+/* ===== باکس آفیس ===== */
+.case{position:relative;border-radius:24px;padding:26px 18px;background:var(--plum);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink)}
+#box .poster{border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+#box .tt{margin-top:11px;background:var(--pink);color:var(--ink);border:2px solid var(--ink);border-radius:8px;padding:2px 6px;font-weight:900;font-size:13px;line-height:1.5}
+#box .tile{padding-bottom:4px}
+.counter{margin-top:32px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:20px;padding:18px;box-shadow:8px 8px 0 var(--ink);text-align:start;--surface:#fff6e4;--ink:#1d1b2b;--muted:#6b6457;--line:#1d1b2b;--soft:#f3e6c6;--bg:#fff;--accent:#ef5a3c;--accent-ink:#1d1b2b;--red:#d64531;--green:#2f8f5b}
+.counter .sechead{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.counter .sechead h3{margin:0;font-weight:900;font-size:21px}
+.counter .btn{background:var(--paper)}
+.counter input,.counter select{background:#fff}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+.tab{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:99px;padding:5px 16px;cursor:pointer}
+.tab.on{background:var(--accent);color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.navrow{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.navlabel{flex:1;text-align:center;font-weight:900;min-width:0}
+.dz{min-height:200px;border-radius:14px;padding:4px;transition:background .15s}
+.over{outline:3px dashed var(--ink);outline-offset:3px;background:color-mix(in srgb,var(--pink) 25%,transparent)!important}
+.entry{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;margin-bottom:8px;border:2px solid var(--ink);border-inline-start:8px solid var(--red);background:color-mix(in srgb,var(--red) 14%,var(--surface));min-width:0;text-align:start}
+.entry.done{border-inline-start-color:var(--green);background:color-mix(in srgb,var(--green) 20%,var(--surface))}
+.entry .grip{position:static;width:auto;height:auto;border:0;background:none;padding:0 2px;font-size:15px}
+.chk{width:26px;height:26px;border-radius:8px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;padding:0;flex:none;font-weight:900;line-height:1;font-size:14px}
+.entry.done .chk{background:var(--green);color:var(--paper)}
+.ebody{flex:1;min-width:0;display:flex;flex-direction:column}
+.ebody strong{font-size:13.5px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ebody small{color:var(--muted);font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.entry.done .ebody strong{text-decoration:line-through;opacity:.8}
+.time{width:auto;padding:4px 6px;flex:none;font-variant-numeric:tabular-nums;border-width:2px}
+.tm{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none;font-weight:700}
+.ghost{background:none;border:0;cursor:pointer;color:var(--ink);font:inherit;font-size:17px;font-weight:900;padding:2px 4px;flex:none}
+.weekgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.daycol{border:2px dashed var(--ink);border-radius:14px;padding:8px;min-height:140px;min-width:0;transition:background .15s}
+.daycol.today{border-style:solid;background:color-mix(in srgb,var(--mustard) 25%,transparent)}
+.dh{display:flex;justify-content:space-between;width:100%;background:none;border:0;color:var(--ink);font:inherit;padding:0 0 6px;cursor:pointer;margin-bottom:6px;border-bottom:2px solid var(--ink)}
+.dh b{font-weight:900}
+.dh span{color:var(--muted);font-variant-numeric:tabular-nums;font-weight:700}
+.mhead,.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.mhead span{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0;font-weight:700}
+.mcell{min-height:62px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);padding:4px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;cursor:pointer;color:var(--ink);font:inherit;text-align:start;min-width:0;overflow:hidden;transition:transform .08s}
+.mcell:hover{transform:translate(-1px,-1px)}
+.mcell.blank{border:0;background:none;cursor:default}
+.mcell.today{background:var(--mustard)}
+.mnum{font-size:12.5px;font-weight:900;font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:3px;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;border:1.5px solid var(--ink)}
+.dot.r{background:var(--red)}
+.dot.g{background:var(--green)}
+.mcell small{font-size:10.5px;color:var(--muted);font-weight:700}
+.ygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.mcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font:inherit;border-radius:14px;padding:12px;cursor:pointer;text-align:start;box-shadow:4px 4px 0 var(--ink);transition:transform .08s}
+.mcard:hover{transform:translate(-1px,-1px)}
+.mcard b{font-size:16px;font-weight:900}
+.mcard span{font-size:12px;color:var(--muted);font-weight:700}
+.lday{margin-bottom:14px}
+.lday h4{margin:0 0 6px;font-size:14px;color:var(--ink);font-weight:900}
+
+/* drag ghost, dialog, toast */
+.ghost-drag{position:fixed;z-index:70;pointer-events:none;transform:translate(-50%,-150%);background:var(--coral);color:var(--ink);border:2px solid var(--ink);padding:6px 12px;border-radius:10px;font-size:12.5px;font-weight:900;white-space:nowrap;box-shadow:4px 4px 0 var(--ink)}
+body.dragging{user-select:none;-webkit-user-select:none}
+dialog{border:3px solid var(--ink);border-radius:18px;background:var(--paper);color:var(--ink);width:min(440px,calc(100vw - 32px));padding:18px;box-shadow:8px 8px 0 var(--ink)}
+dialog::backdrop{background:rgba(29,27,43,.55)}
+dialog h3{margin:0 0 12px;font-weight:900;font-size:22px}
+dialog label{display:block;font-size:13px;color:var(--ink);font-weight:700;margin-bottom:10px}
+dialog input{margin-top:4px}
+.posterbox{display:flex;gap:12px;align-items:center;margin:6px 0 4px}
+.posterbox img{width:84px;aspect-ratio:2/3;object-fit:cover;border-radius:6px;border:3px solid var(--ink);background:var(--cream)}
+.pbtns{display:flex;gap:8px;flex-wrap:wrap}
+.pbtns label{margin:0}
+.dlgbtns{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.grow{flex:1}
+#toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,140px);background:var(--ink);color:var(--paper);padding:9px 18px;border-radius:12px;font-size:13px;font-weight:700;transition:transform .25s;z-index:60;max-width:90vw;text-align:center;box-shadow:4px 4px 0 var(--coral)}
+#toast.show{transform:translate(-50%,0)}
+
+/* motion */
+@keyframes printIn{from{clip-path:inset(0 0 100% 0);transform:translateY(-12px)}to{clip-path:inset(0 0 0 0);transform:none}}
+.print{animation:printIn 1s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0s)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.fadein{animation:rise .6s ease-out both;animation-delay:var(--d,0s)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+body[data-page="input"]{background:var(--teal);color:var(--paper)}
+body[data-page="queue"]{background:var(--mustard);color:var(--ink)}
+body[data-page="box"]{background:var(--navy);color:var(--paper)}
+body[data-page="marks"]{background:var(--coral);color:var(--ink)}
+body[data-page="lamp"]{background:var(--pink);color:var(--ink)}
+/* ===== شروع کتابخانه: همان زبان بصری بلیت ===== */
+#intro{position:fixed;inset:0;z-index:40;overflow:hidden;background: var(--teal);color:var(--paper)}
+#intro[hidden]{display:none!important}
+#intro.out{opacity:0;pointer-events:none;transition:opacity .9s}
+#intro.ashes{background: #6b6457}
+#shelfsvg{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);width:min(92vw,720px)}
+#shelfsvg svg{display:block;width:100%;height:auto;overflow:visible}
+.bk{transform-box:fill-box;transform-origin:50% 100%;cursor:pointer;transition:transform .25s}
+.bk:hover{transform:translateY(-6px)}
+.bk.burning{animation:consume 3.4s ease-in forwards;cursor:default}
+.bk.burning:hover{transform:none}
+.bk.burning .body,.bk.burning .sh{animation:char 3.4s linear forwards}
+.bk.burning .fl{animation:flick .32s infinite alternate,fadefl 3.4s linear forwards}
+@keyframes consume{0%{transform:scale(1,1);opacity:1}55%{transform:scale(1,.85);opacity:1}85%{transform:scale(.92,.3);opacity:.5}100%{transform:scale(.7,0);opacity:0}}
+@keyframes char{0%{filter:none}60%{filter:brightness(.45)}100%{filter:brightness(.12)}}
+@keyframes flick{from{transform:scaleY(.9) scaleX(1)}to{transform:scaleY(1.12) scaleX(.94)}}
+@keyframes fadefl{0%{opacity:1}80%{opacity:1}100%{opacity:0}}
+.fl{opacity:0;transform-box:fill-box;transform-origin:50% 100%}
+.bk.burning .fl{opacity:1}
+.khint{position:absolute;bottom:10%;left:50%;transform:translateX(-50%) rotate(-1.5deg);background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:10px 20px;font-size:15px;font-weight:900;box-shadow:5px 5px 0 var(--ink);white-space:nowrap;transition:opacity .5s}
+#kbubble{position:absolute;top:7%;left:50%;transform:translateX(-50%);width:min(88vw,540px);background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:18px 22px;box-shadow:7px 7px 0 var(--coral);text-align:center;opacity:0;pointer-events:none;transition:opacity .4s}
+#intro.quote-on #kbubble{opacity:1}
+#kq-text{font-size:19px;font-weight:900;line-height:2;min-height:3em}
+#kq-src{display:block;margin-top:8px;font-size:13px;font-weight:700;color:var(--muted)}
+
+/* ===== کتاب و قفسه ===== */
+.book-c{position:relative;min-width:0;text-align:center;user-select:none;-webkit-user-select:none;cursor:pointer}
+.cover{position:relative;aspect-ratio:2/3;width:100%;border:3px solid var(--ink);border-radius:4px 8px 8px 4px;overflow:hidden;background:var(--paper);box-shadow:5px 5px 0 var(--ink);display:grid;place-items:center;transition:transform .2s,box-shadow .2s}
+.cover::before{content:'';position:absolute;inset-inline-start:0;top:0;bottom:0;width:9px;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,0));border-inline-end:2px solid var(--ink);z-index:2;pointer-events:none}
+.book-c:hover .cover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.gen{position:absolute;inset:0;background:var(--c,var(--coral));color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14% 12% 12%;text-align:center}
+.gen::before{content:'';position:absolute;inset:6px;border:2px solid var(--ink);border-radius:4px;pointer-events:none}
+.gen .gt{font-weight:900;font-size:clamp(12px,3.6vw,16px);line-height:1.45;z-index:1;word-break:break-word;background:var(--paper);padding:0 6px;border:2px solid var(--ink);border-radius:8px}
+.gen .ga{font-size:clamp(9px,2.6vw,11px);font-weight:900;z-index:1;word-break:break-word}
+.gen .orn{width:52%;height:10px;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);z-index:1}
+.bk-title{font-weight:900;font-size:13px;margin-top:10px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.bk-author{font-size:11.5px;color:var(--muted);font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grip,.edit,.unbox{position:absolute;background:var(--paper);border:2px solid var(--ink);border-radius:8px;width:26px;height:26px;display:grid;place-items:center;font-size:12px;color:var(--ink);line-height:1;padding:0;margin:0;z-index:5}
+.grip{top:6px;inset-inline-start:6px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.edit{top:6px;inset-inline-end:6px;cursor:pointer;font:inherit}
+.unbox{top:36px;inset-inline-end:6px;cursor:pointer;font:inherit;font-size:15px}
+.pbar{position:absolute;left:0;right:0;bottom:0;height:12px;background:var(--paper);border-top:2px solid var(--ink);z-index:3}
+.pbar i{display:block;height:100%;background:var(--navy);width:0;transition:width .3s}
+.pct{position:absolute;bottom:14px;inset-inline-start:4px;z-index:4;background:var(--navy);color:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:0 6px;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.5}
+.pbar-line{height:12px;background:var(--paper);border:2px solid var(--ink);border-radius:99px;overflow:hidden;width:100%}
+.pbar-line i{display:block;height:100%;background:var(--navy);width:0;transition:width .3s}
+.pct-txt{font-size:12px;font-weight:900;color:var(--navy);font-variant-numeric:tabular-nums}
+.bdone{position:absolute;top:50%;inset-inline-start:50%;transform:translate(-50%,-50%) rotate(-10deg);background:var(--green);color:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:2px 8px;font-size:11px;font-weight:900;z-index:4;pointer-events:none;box-shadow:2px 2px 0 var(--ink)}
+.tick{position:absolute;top:44%;inset-inline-start:50%;transform:translate(-50%,-50%);background:var(--pink);color:var(--ink);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:900;pointer-events:none;border:3px solid var(--ink);z-index:4;box-shadow:2px 2px 0 var(--ink)}
+
+/* انتشارات: ویترین */
+.window{position:relative;border-radius:18px 18px 0 0;padding:26px 20px 0;background:var(--paper);border:3px solid var(--ink);border-bottom:0;box-shadow:8px 8px 0 var(--ink)}
+.window .grid{position:relative}
+.sill{height:22px;background:var(--plum);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink)}
+.window-wrap{margin-bottom:32px}
+#queue .book-c.sel .cover{outline:3px solid var(--coral);outline-offset:2px}
+#queue .book-c.sel{transform:translateY(-6px)}
+
+/* قفسه */
+.shelves{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));column-gap:0;row-gap:0}
+.shelf-cell{position:relative;padding:14px 10px 0;min-width:0}
+.shelf-cell::after{content:'';position:absolute;left:0;right:0;bottom:0;height:16px;background:var(--mustard);border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);z-index:0}
+.shelf-cell .book-c{z-index:1;padding-bottom:22px}
+.case-top{height:14px;margin:-26px -18px 16px;background:var(--coral);border-bottom:3px solid var(--ink);border-radius:20px 20px 0 0}
+#box .bk-title{color:var(--paper)}
+#box .bk-author{color:var(--cream)}
+
+/* نشانک */
+.marks{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.mark{position:relative;display:flex;gap:14px;align-items:flex-start;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:16px 14px 14px;box-shadow:5px 5px 0 var(--ink);text-align:start;min-width:0}
+.mark .mc{width:78px;flex:none}
+.mark .mc .cover{box-shadow:3px 3px 0 var(--ink)}
+.mark .mc .gen .ga{display:none}
+.mbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.mbody strong{font-size:15px;font-weight:900;line-height:1.4;overflow-wrap:anywhere}
+.mbody small{font-size:12px;color:var(--muted);font-weight:700}
+.mrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mrow input[type=number]{width:96px;padding:4px 8px}
+.mrow label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.mnote{font-size:12px;color:var(--muted)}
+
+/* چراغ مطالعه */
+#lp-m{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:16px;box-shadow:8px 8px 0 var(--ink);text-align:start}
+.lp-w{position:relative;cursor:pointer}
+.lp-w .grip{top:4px;inset-inline-start:4px;width:22px;height:22px;font-size:11px;z-index:6}
+.lp-sc{position:absolute;bottom:4px;inset-inline-start:4px;background:var(--mustard);color:var(--ink);border:2px solid var(--ink);border-radius:6px;padding:0 5px;font-size:11px;font-weight:900;line-height:1.5;z-index:4}
+.pwin .cover{width:96px;flex:none}
+.pcg .pday{background:#fffdf5}
+.pcol{color:var(--paper)}
+
+/* ===== بازچینی مقدمه: متن زیر کتاب‌ها، بدون کادر ===== */
+#intro{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;padding:24px}
+#shelfsvg{position:relative!important;left:auto!important;top:auto!important;transform:none!important;width:min(92vw,720px)}
+.khint{position:absolute;top:9%;bottom:auto;transform:translateX(-50%) rotate(-1.5deg)}
+#kbubble{position:relative;top:auto;left:auto;transform:none;width:min(92vw,640px);min-height:5em;background:none!important;border:0!important;box-shadow:none!important;padding:0;opacity:1;text-align:center}
+#kq-text{font-family:'Noto Naskh Arabic',Vazirmatn,serif;font-size:27px;font-weight:700;line-height:2.1;min-height:2.2em;color:var(--paper);text-shadow:2px 2px 0 var(--ink)}
+#kq-src{display:block;margin-top:6px;font-family:'Noto Naskh Arabic',Vazirmatn,serif;font-size:16px;font-weight:700;color:var(--mustard);text-shadow:1px 1px 0 var(--ink)}
+
+/* ===== پالت یکدست و فرایند تازه‌ی سوختن ===== */
+:root{
+  --ink:#1f1812;--paper:#efe3c8;--paper2:#f6eedb;--cream:#e7d9b8;--muted:#6e5f4c;
+  --teal:#2f4a3a;--mustard:#c9a25a;--coral:#a4502b;--pink:#8a6d4b;--cyan:#6f8a7a;--plum:#4a2e3d;--navy:#23334f;
+  --red:#6e2420;--green:#4f6b47;--accent:#c9a25a;--accent-ink:#1f1812;
+}
+#intro{background:#2a2119!important;color:var(--paper)}
+#kbubble{color:var(--paper)}
+.bk{cursor:pointer}
+.bk.lit{cursor:default;pointer-events:none}
+.bk.gone{pointer-events:none}
+.fire{opacity:0;transform-box:fill-box;transform-origin:50% 100%}
+.bk.lit .fire{opacity:1;animation:flare 1.2s cubic-bezier(.2,.7,.3,1) forwards}
+.bk.charred .fire{opacity:1;animation:dwindle 2.6s ease-in forwards}
+.bk.lit .tg,.bk.charred .tg{animation:flick .28s infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+.bk.charred .body{animation:char 2.6s linear forwards}
+.bk.charred .sh{animation:fadesh 2.6s linear forwards}
+.bk.gone{animation:vanish .9s ease-in forwards}
+@keyframes flare{0%{transform:scale(.2,.05)}60%{transform:scale(1.08,1.1)}100%{transform:scale(1,1)}}
+@keyframes flick{from{transform:scaleY(.92) skewX(-2deg)}to{transform:scaleY(1.07) skewX(2deg)}}
+@keyframes dwindle{0%{transform:scale(1,1);opacity:1}70%{transform:scale(.8,.55);opacity:1}100%{transform:scale(.4,0);opacity:0}}
+@keyframes char{to{filter:brightness(.18) sepia(.4)}}
+@keyframes fadesh{to{opacity:0}}
+@keyframes vanish{to{transform:scale(1,0);opacity:0}}
+/* فونت متن مقدمه */
+#kq-text{font-family:'Mirza','Noto Naskh Arabic',Vazirmatn,serif;font-size:30px;font-weight:700;line-height:2.1}
+#kq-src{font-family:'Mirza','Noto Naskh Arabic',Vazirmatn,serif;font-size:18px;font-weight:500}
+/* ===== تیتر صفحه‌ها و چراغ مطالعه، بازطراحی ===== */
+.heading{font-family:'Mirza',Vazirmatn,serif;font-weight:700;font-size:32px;letter-spacing:0;padding:4px 30px 8px;line-height:1.5}
+#lp-m{background:radial-gradient(ellipse at 50% -12%,rgba(246,231,184,.5),transparent 62%),#2a2119;color:var(--paper);border:1px solid #c9a25a;border-radius:16px;padding:20px;box-shadow:0 18px 34px rgba(0,0,0,.5)}
+#lp-m .ptabs .tab{background:#3a2d1f;color:var(--paper);border:1px solid #c9a25a;box-shadow:none}
+#lp-m .ptabs .tab.on{background:#c9a25a;color:#1f1812}
+#lp-m .ptiers{gap:12px}
+#lp-m .ptier{background:rgba(255,246,228,.05);border:1px solid rgba(201,162,90,.45);border-radius:16px;overflow:hidden;align-items:stretch;min-height:88px}
+#lp-m .ptl{width:70px;flex:none;min-height:88px;border:0;border-radius:0;font-family:'Mirza',serif;font-size:24px;font-weight:700;color:#1f1812;text-shadow:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25),0 0 22px rgba(246,231,184,.35)}
+#lp-m .ptz{background:transparent;padding:10px 14px;min-height:88px;align-items:center;flex-wrap:wrap}
+#lp-m .pf{width:70px}
+#lp-m .pf>small{color:var(--paper);opacity:.85}
+#lp-m .pempty{color:#c9b89a}
+#lp-m .lp-sc{background:#c9a25a;color:#1f1812;border-color:#1f1812}
+#lp-m .hint{color:#d9ccae}
+/* ===== چراغ مطالعه: چیدمان پاپ‌کورن با رنگ‌های پالت ===== */
+#lp-m{background:#2f4a3a;color:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:16px;box-shadow:8px 8px 0 var(--ink);text-align:start;background-image:none}
+#lp-m .ptabs .tab{background:#f0e2c2;color:var(--ink)}
+#lp-m .ptabs .tab.on{background:#c9a25a}
+#lp-m .ptiers{display:flex;flex-direction:column;gap:8px}
+#lp-m .ptier{display:flex;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:#1f1812}
+#lp-m .ptl{width:52px;flex:none;display:grid;place-items:center;font-weight:900;font-size:22px;color:#fff;text-shadow:2px 2px 0 var(--ink);border-inline-end:3px solid var(--ink)}
+#lp-m .ptz{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:10px;padding:8px;min-height:110px;align-content:flex-start;align-items:flex-start;background:#2f4a3a}
+#lp-m .pf{width:82px;min-width:0;text-align:center}
+#lp-m .lp-w{position:relative;border:2px solid var(--ink);border-radius:4px;box-shadow:3px 3px 0 var(--ink);overflow:hidden}
+#lp-m .lp-w .cover{box-shadow:none;border:0;border-radius:0}
+#lp-m .lp-sc{background:#c9a25a;color:var(--ink);border:2px solid var(--ink);border-radius:6px}
+#lp-m .pf>small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:10.5px;font-weight:700;line-height:1.35;margin-top:4px;color:var(--paper)}
+#lp-m .pempty{color:#c9b89a;font-size:12px;align-self:center;padding:0 6px}
+#lp-m .hint{color:var(--paper)}
+/* ===== پنجره‌ها: بدون کرم، با رنگ پالت ===== */
+.window{background:#c9a25a!important;border-color:var(--ink)!important}
+.window .hint{color:var(--ink)!important}
+#lp-m .ptz{background:#3d2f20!important}
+</style>
+
+<div id="intro">
+  <div id="shelfsvg"></div>
+  <div id="kbubble"><p id="kq-text"></p><small id="kq-src"></small></div>
+</div>
+
+<div id="app">
+  <header class="top">
+    <p class="sub">کتاب‌های من، قفسه‌های من</p>
+    <p id="stats" class="stats"></p>
+  </header>
+
+  <nav class="pages" id="pages"></nav>
+
+  <section class="page" id="p-input" hidden>
+    <div class="head"></div>
+    <div class="panel">
+      <p class="hint">کتاب‌های تازه را وارد کنید؛ هر خط یک کتاب. ترتیب مهم نیست. با | جدا کنید: <b>نام کتاب | نویسنده | مترجم | سال | تعداد صفحه</b></p>
+      <textarea id="raw" rows="7" placeholder="مثال: بوف کور | صادق هدایت | — | ۱۳۱۵ | ۱۴۸"></textarea>
+      <div class="row" style="justify-content:center">
+        <button class="btn primary" data-act="addtext">ثبت کتاب‌ها</button>
+        <button class="btn" data-act="bulk">آپلود گروهی جلد</button>
+        <select id="sortSel" aria-label="مرتب‌سازی">
+          <option value="title">مرتب‌سازی: نام کتاب</option>
+          <option value="author">مرتب‌سازی: نویسنده</option>
+          <option value="year">مرتب‌سازی: سال انتشار</option>
+        </select>
+        <input id="bulkInp" type="file" accept="image/*" multiple hidden>
+      </div>
+      <p class="hint" style="margin-top:8px;text-align:center">برای آپلود گروهی جلد، اسم فایل عکس را همان نام کتاب بگذارید (مثلاً بوف کور.jpg).</p>
+    </div>
+    <div id="tray"></div>
+  </section>
+
+  <section class="page" id="p-queue" hidden>
+    <div class="head">
+      <p class="sub">ویترین کتاب‌فروشی؛ کتاب‌های هنوز تمام‌نشده. برای انتخاب ضربه بزنید. <span class="count" id="qcount">۰</span></p>
+    </div>
+    <div class="selbar" id="selbar" hidden>
+      <span><b id="selcount">۰</b> کتاب انتخاب شده</span>
+      <button class="btn primary small" data-act="tobox">چیدن روی قفسه</button>
+      <button class="btn plain small" data-act="clearsel">لغو انتخاب</button>
+    </div>
+    <div class="window-wrap">
+      <div class="window"><div class="grid" id="queue"></div></div>
+      <div class="sill"></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-box" hidden>
+    <div class="head">
+            <p class="sub">کتاب‌های روی قفسه شخصی؛ <span class="count" id="bcount">۰</span></p>
+    </div>
+    <div class="case">
+      <div class="case-top"></div>
+      <div class="shelves" id="box"></div>
+    </div>
+    <div class="counter">
+      <div class="sechead"><h3>برنامه مطالعه</h3></div>
+      <p class="hint" style="text-align:center;margin-bottom:12px">کتاب‌ها را از قفسه روی روز، هفته یا ماه بکشید (⠿). تیک زدن یعنی کتاب تمام شد.</p>
+      <nav class="tabs" id="tabs"></nav>
+      <div class="navrow">
+        <button class="btn small" data-act="prev" aria-label="قبلی">›</button>
+        <button class="btn small" data-act="today">امروز</button>
+        <span id="navlabel" class="navlabel"></span>
+        <button class="btn small" data-act="next" aria-label="بعدی">‹</button>
+      </div>
+      <div id="view"></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-marks" hidden>
+    <div class="head">
+            <p class="sub">تا کجا خوانده‌اید؟ صفحه‌ی فعلی را ثبت کنید؛ درصد پیشرفت آبی می‌شود.</p>
+    </div>
+    <div class="marks" id="marks"></div>
+  </section>
+
+  <section class="page" id="p-lamp" hidden>
+    <div class="head"><p class="sub">کتاب‌هایی که خوانده‌ای؛ رتبه بده، نمره بده و تاریخ خواندنش را ثبت کن</p></div>
+    <div id="lp-m"></div>
+  </section>
+</div>
+<div class="pmod" id="lmod" hidden></div>
+
+<dialog id="dlg">
+  <h3>ویرایش کتاب</h3>
+  <label>نام کتاب<input id="dTitle"></label>
+  <label>نویسنده<input id="dAuthor"></label>
+  <label>مترجم<input id="dTrans"></label>
+  <label>سال انتشار<input id="dYear" inputmode="numeric" maxlength="4"></label>
+  <label>تعداد صفحه<input id="dPages" inputmode="numeric" maxlength="5"></label>
+  <div class="posterbox">
+    <img id="posterPrev" alt="" hidden>
+    <div class="pbtns">
+      <label class="btn small">انتخاب جلد<input id="posterInp" type="file" accept="image/*" hidden></label>
+      <button class="btn small" id="rmPoster" data-act="rmposter" hidden>حذف جلد</button>
+    </div>
+  </div>
+  <div class="dlgbtns">
+    <button class="btn danger-txt" id="delBtn" data-act="delbook">حذف کتاب</button>
+    <span class="grow"></span>
+    <button class="btn plain" data-act="closedlg">انصراف</button>
+    <button class="btn primary" data-act="savebook">ذخیره</button>
+  </div>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script src="lib/html-to-image.js"></script><script src="lib/export-shim.js"></script>
+<script>
+const KEY='ketab-v1';
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P1='۰۱۲۳۴۵۶۷۸۹',P2='٠١٢٣٤٥٦٧٨٩';
+const latin=s=>String(s??'').replace(/[۰-۹]/g,c=>P1.indexOf(c)).replace(/[٠-٩]/g,c=>P2.indexOf(c));
+const fa=n=>String(n).replace(/\d/g,c=>P1[c]);
+const keyOf=s=>String(s).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[_\-]+/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
+const WD=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+const PALC=['#ff5a1f','#7b2cbf','#ffd60a','#00b4d8','#ff8fc7','#1b1a24'];
+const SPINE=['#ff5a1f','#7b2cbf','#ffd60a','#00b4d8','#ff8fc7','#fdf0d5'];
+
+const fmtFull=new Intl.DateTimeFormat('fa-IR-u-ca-'+ACAL.cal()+'',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const fmtMonth=new Intl.DateTimeFormat('fa-IR-u-ca-'+ACAL.cal()+'',{month:'long',year:'numeric'});
+const fmtMonthName=new Intl.DateTimeFormat('fa-IR-u-ca-'+ACAL.cal()+'',{month:'long'});
+const fmtDM=new Intl.DateTimeFormat('fa-IR-u-ca-'+ACAL.cal()+'',{day:'numeric',month:'long'});
+const jfmt=new Intl.DateTimeFormat('en-u-ca-'+ACAL.cal()+'',{year:'numeric',month:'numeric',day:'numeric'});
+const coll=new Intl.Collator('fa',{numeric:true,sensitivity:'base'});
+
+/* جمله‌های کوتاه و معروف از کتاب‌ها، به فارسی */
+const KQUOTES=[
+  {q:'فقط با دل است که می‌توان درست دید؛ آنچه مهم است با چشم دیده نمی‌شود.',s:'شازده کوچولو · آنتوان دو سنت‌اگزوپری'},
+  {q:'بهترین روزگار بود، بدترین روزگار بود.',s:'داستان دو شهر · چارلز دیکنز'},
+  {q:'مرا اسماعیل صدا بزنید.',s:'موبی‌دیک · هرمان ملویل'},
+  {q:'من پرنده نیستم و هیچ توری مرا در بند نمی‌کند.',s:'جین ایر · شارلوت برونته'},
+  {q:'همه‌ی سرگردان‌ها گمشده نیستند.',s:'ارباب حلقه‌ها · جی. آر. آر. تالکین'},
+  {q:'انسان را می‌شود نابود کرد، اما شکست نداد.',s:'پیرمرد و دریا · ارنست همینگوی'},
+  {q:'مردی مجرد و ثروتمند، بی‌شک به همسر نیاز دارد.',s:'غرور و تعصب · جین آستن'}
+];
+
+const PAGES={input:['ورودی','کتاب‌های تازه'],queue:['انتشارات','ویترین کتاب‌فروشی'],box:['قفسه','قفسه شخصی'],marks:['نشانک','پیشرفت خواندن'],lamp:['چراغ مطالعه','تیرلیست کتاب‌ها']};
+let state={books:[],box:[],entries:[],sort:'title',page:'box'};
+let printed=[];
+let view='day';
+let cursor=startOfToday();
+let selected=new Set();
+let suppressClick=false;
+let drag=null,ghost=null,overEl=null;
+let editId=null,coverDraft=undefined,armDel=false;
+
+/* ---------- شروع: کتاب‌ها و شعله‌هایی که کامل می‌گیرند ---------- */
+const KBOOKS=[{w:56,h:250,c:'#6e2420'},{w:70,h:300,c:'#2f4a3a'},{w:48,h:230,c:'#a0692c'},{w:64,h:280,c:'#23334f'},{w:52,h:240,c:'#8a6d4b'},{w:74,h:300,c:'#4a2e3d'},{w:50,h:260,c:'#3f4a52'}];
+const SHELF_Y=340,BOOK_GAP=8,STEP_MS=900;
+let kBurning=false;
+
+function bookXs(){
+  const total=KBOOKS.reduce((s,b)=>s+b.w,0)+BOOK_GAP*(KBOOKS.length-1);
+  let x=(800-total)/2;
+  return KBOOKS.map(b=>{const r=x;x+=b.w+BOOK_GAP;return r;});
+}
+
+function fireSVG(b,x){
+  /* شعله: سه لایه‌ی تخت و گرد (بیرونی، میانی، هسته) که کتاب را از پایین می‌پوشانند */
+  const fw=b.w*1.35, fh=b.h*0.85, cx=x+b.w/2, base=SHELF_Y;
+  const layer=(sw,sh,fill,dy)=>`<use href="#flame" fill="${fill}" x="${(cx-sw/2).toFixed(1)}" y="${(base-sh+dy).toFixed(1)}" width="${sw.toFixed(1)}" height="${sh.toFixed(1)}"/>`;
+  let s=`<g class="fire"><g class="tg">`;
+  s+=layer(fw,fh,'#a4502b',0);
+  s+=layer(fw*0.72,fh*0.74,'#e8a33d',0);
+  s+=layer(fw*0.38,fh*0.42,'#f6e7b8',0);
+  s+=`</g></g>`;
+  return s;
+}
+
+function buildShelf(){
+  const xs=bookXs(),INK='#1f1812',CREAM='#efe3c8',OCHRE='#c9a25a';
+  let s=`<svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="کتاب‌ها">`;
+  s+=`<defs>`;
+  s+=`<linearGradient id="fireG" x1="0" x2="0" y1="1" y2="0"><stop offset="0" stop-color="#6e2420"/><stop offset=".35" stop-color="#c4572a"/><stop offset=".7" stop-color="#e8a33d"/><stop offset="1" stop-color="#f6e7b8"/></linearGradient>`;
+  s+=`<symbol id="flame" viewBox="0 0 1 1" preserveAspectRatio="none"><path d="M0.5 0 C0.68 0.24 1 0.44 1 0.72 C1 0.9 0.78 1 0.5 1 C0.22 1 0 0.9 0 0.72 C0 0.44 0.32 0.24 0.5 0Z"/></symbol>`;
+  s+=`</defs>`;
+  s+=`<rect x="50" y="${SHELF_Y}" width="700" height="14" fill="${INK}"/>`;
+  KBOOKS.forEach((b,i)=>{
+    const x=xs[i],y=SHELF_Y-b.h,w=b.w,cx=x+w/2,H=b.h;
+    s+=`<g class="bk" data-i="${i}">`;
+    s+=`<rect class="body" x="${x}" y="${y}" width="${w}" height="${H}" fill="${b.c}" stroke="${INK}" stroke-width="2.5"/>`;
+    s+=fireSVG(b,x);
+    s+=`</g>`;
+  });
+  s+=`</svg>`;
+  $('#shelfsvg').innerHTML=s;
+}
+
+function kBurnStart(i){
+  if(kBurning)return;
+  kBurning=true;
+  const els=[...document.querySelectorAll('#shelfsvg .bk')];
+  let end=0;
+  els.forEach((el,j)=>{
+    const ig=Math.abs(j-i)*STEP_MS;
+    setTimeout(()=>el.classList.add('lit'),ig);
+    setTimeout(()=>el.classList.add('charred'),ig+1300);
+    setTimeout(()=>el.classList.add('gone'),ig+3900);
+    end=Math.max(end,ig+4800);
+  });
+  showQuote();
+  setTimeout(enterApp,end+400);
+}
+function showQuote(){
+  const intro=$('#intro'),el=$('#kq-text'),src=$('#kq-src');
+  const pick=KQUOTES[Math.floor(Math.random()*KQUOTES.length)];
+  el.textContent='';src.textContent='';
+  intro.classList.add('quote-on');
+  const chars=[...pick.q];let i=0;
+  const iv=setInterval(()=>{
+    i++;el.textContent=chars.slice(0,i).join('');
+    if(i>=chars.length){clearInterval(iv);src.textContent='— '+pick.s}
+  },55);
+}
+function enterApp(){
+  const intro=$('#intro');
+  intro.classList.add('out');
+  setTimeout(()=>intro.hidden=true,950);
+  state.page='box';
+  render();
+  window.scrollTo({top:0});
+}
+function startIntro(){
+  buildShelf();
+  $('#shelfsvg').addEventListener('click',e=>{
+    const g=e.target.closest('.bk');
+    if(g)kBurnStart(+g.dataset.i);
+  });
+}
+
+/* ---------- storage ---------- */
+function startOfToday(){const n=ACAL.today();return new Date(n.getFullYear(),n.getMonth(),n.getDate());}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x;}
+const dateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function pk(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}
+function jp(d){const o={};jfmt.formatToParts(d).forEach(p=>o[p.type]=p.value);return{y:+o.year,m:+o.month,d:+o.day};}
+const wdi=d=>(d.getDay()+1)%7;
+const weekStart=d=>addDays(d,-wdi(d));
+function jStart(d){let x=new Date(d.getFullYear(),d.getMonth(),d.getDate());while(jp(x).d!==1)x=addDays(x,-1);return x;}
+function jMonthLen(s){let x=addDays(s,1),n=1;while(jp(x).d!==1){n++;x=addDays(x,1);}return n;}
+function jYearStart(d){let x=jStart(d);while(jp(x).m!==1)x=jStart(addDays(x,-1));return x;}
+
+const bookOf=id=>state.books.find(b=>b.id===id);
+const findE=id=>state.entries.find(e=>e.id===id);
+const dayEntries=k=>state.entries.filter(e=>e.date===k).sort((a,b)=>a.time.localeCompare(b.time));
+const isFinished=id=>state.entries.some(e=>e.bookId===id&&e.done);
+function pctOf(b){
+  if(isFinished(b.id))return 100;
+  if(!b.pages)return 0;
+  return Math.max(0,Math.min(100,Math.round((b.cur||0)/b.pages*100)));
+}
+function cmpBook(a,b){
+  if(state.sort==='year'){const ya=+a.year||9999,yb=+b.year||9999;if(ya!==yb)return ya-yb;}
+  if(state.sort==='author'){const c=coll.compare(a.author||'',b.author||'');if(c)return c;}
+  return coll.compare(a.title,b.title);
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify({books:state.books,box:state.box,entries:state.entries,sort:state.sort}));}
+  catch(e){toast('ذخیره نشد؛ حجم حافظه پر است');}
+}
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(s&&typeof s==='object'){
+      state.books=s.books||[];state.box=s.box||[];state.entries=s.entries||[];state.sort=s.sort||'title';
+    }
+  }catch(e){}
+  state.entries=state.entries.filter(e=>bookOf(e.bookId));
+  state.box=state.box.filter(id=>bookOf(id));
+}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2600);}
+
+/* ---------- parsing & covers ---------- */
+function parseLines(text){
+  const out=[];
+  text.split(/\r?\n/).forEach(raw=>{
+    let line=raw.replace(/^\s*(?:[0-9۰-۹٠-٩]+\s*[.)\-]\s*|[-•*]\s*)/,'').trim();
+    if(!line)return;
+    const parts=line.split(/\s*\|\s*|\t+/).map(s=>s.trim());
+    const title=parts[0]||'';
+    if(!title)return;
+    const author=parts[1]||'';
+    const translator=(parts[2]&&parts[2]!=='—'&&parts[2]!=='-')?parts[2]:'';
+    const year=(latin(parts[3]||'').match(/\d{4}/)||[''])[0];
+    const pages=(latin(parts[4]||'').match(/\d{1,5}/)||[''])[0];
+    out.push({title,author,translator,year,pages});
+  });
+  return out;
+}
+function compress(file){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onerror=rej;
+    r.onload=()=>{
+      const img=new Image();
+      img.onerror=rej;
+      img.onload=()=>{
+        const s=Math.min(1,300/Math.max(img.width,img.height));
+        const c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(img.width*s));
+        c.height=Math.max(1,Math.round(img.height*s));
+        const ctx=c.getContext('2d');
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+        ctx.drawImage(img,0,0,c.width,c.height);
+        res(c.toDataURL('image/jpeg',0.8));
+      };
+      img.src=r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+function addFromText(){
+  const raw=$('#raw');
+  const items=parseLines(raw.value);
+  if(!items.length){toast('اول چند کتاب بنویسید');return;}
+  const seen=new Set(state.books.map(b=>keyOf(b.title)));
+  const fresh=[];let dup=0;
+  items.forEach(it=>{
+    const k=keyOf(it.title);
+    if(seen.has(k)){dup++;return;}
+    seen.add(k);
+    const b={id:uid(),title:it.title,author:it.author,translator:it.translator,year:it.year,pages:it.pages?+it.pages:0,cur:0,cover:null};
+    state.books.push(b);fresh.push(b.id);
+  });
+  raw.value='';
+  printed=fresh;
+  save();render();
+  toast(`${fa(fresh.length)} کتاب ثبت شد${dup?`، ${fa(dup)} تکراری نادیده گرفته شد`:''}`);
+}
+
+/* ---------- rendering ---------- */
+function coverHTML(b){
+  if(b.cover)return `<div class="cover"><img src="${b.cover}" alt=""></div>`;
+  let h=0;for(const c of b.title)h=(h*31+c.charCodeAt(0))|0;
+  const col=PALC[Math.abs(h)%PALC.length];
+  return `<div class="cover" style="--c:${col}"><div class="gen"><span class="gt">${esc(b.title)}</span><i class="orn"></i><span class="ga">${esc(b.author||'')}</span></div></div>`;
+}
+function progressHTML(b){
+  const p=pctOf(b);
+  return `<div class="pbar"><i style="width:${p}%"></i></div>${p>0?`<span class="pct">${fa(p)}٪</span>`:''}`;
+}
+function bookHTML(b,o={}){
+  const fin=isFinished(b.id);
+  return `<div class="book-c${o.sel?' sel':''}" data-book="${b.id}">
+    <span class="grip" data-src="book" data-id="${b.id}" aria-label="کشیدن">⠿</span>
+    <button class="edit" data-act="edit" data-id="${b.id}" aria-label="ویرایش">✎</button>
+    ${o.remove?`<button class="unbox" data-act="unbox" data-id="${b.id}" aria-label="برداشتن از قفسه">×</button>`:''}
+    <div style="position:relative">${coverHTML(b)}${progressHTML(b)}${fin?'<span class="bdone">تمام شد</span>':''}${o.sel?'<span class="tick">✓</span>':''}</div>
+    <div class="bk-title">${esc(b.title)}</div>
+    <span class="bk-author">${esc(b.author||'')}</span>
+  </div>`;
+}
+function ticketBook(b,i){
+  const n=state.books.findIndex(x=>x.id===b.id)+1;
+  return `<div style="width:100%;max-width:300px;border:3px solid var(--ink);background:var(--paper2);border-radius:14px;padding:12px 14px;margin:0 0 12px;text-align:center;box-shadow:4px 4px 0 var(--ink)">
+    <div style="font-size:11px;color:var(--muted);font-weight:900">کتاب شماره ${fa(String(n).padStart(3,'0'))}</div>
+    <strong style="font-size:17px;line-height:1.4">${esc(b.title)}</strong>
+    ${b.author?`<div style="font-size:13px;color:var(--muted)">${esc(b.author)}</div>`:''}
+    ${b.translator?`<div style="font-size:12px;color:var(--muted)">ترجمه ${esc(b.translator)}</div>`:''}
+    ${(b.year||b.pages)?`<div style="font-size:12px;font-weight:900">${[b.year?fa(b.year):'',b.pages?fa(b.pages)+' صفحه':''].filter(Boolean).join(' · ')}</div>`:''}
+  </div>`;
+}
+function renderTray(){
+  const items=printed.map(bookOf).filter(Boolean);
+  $('#tray').innerHTML=items.map((b,i)=>ticketBook(b,i)).join('');
+}
+function renderStats(){
+  const q=state.books.filter(b=>!isFinished(b.id)).length;
+  const d=state.books.length-q;
+  $('#stats').textContent=`${fa(state.books.length)} کتاب · ${fa(q)} در انتشارات · ${fa(d)} تمام‌شده`;
+}
+function renderPages(){
+  $('#pages').innerHTML=Object.entries(PAGES).map(([k,[name,sub]])=>{
+    const unfinished=state.books.filter(b=>!isFinished(b.id)).length;
+    const n=k==='queue'?unfinished:k==='box'?state.box.length:k==='marks'?unfinished:null;
+    return `<button class="pagetab${state.page===k?' on':''}" data-act="page" data-page="${k}" aria-pressed="${state.page===k}"><b>${name}</b><small>${sub}${n!==null?` · ${fa(n)}`:''}</small></button>`;
+  }).join('');
+  ['input','queue','box','marks','lamp'].forEach(k=>{$('#p-'+k).hidden=state.page!==k;});
+  document.body.dataset.page=state.page;
+}
+function renderQueue(){
+  const list=state.books.filter(b=>!isFinished(b.id)).sort(cmpBook);
+  selected=new Set([...selected].filter(id=>list.some(b=>b.id===id)));
+  $('#queue').innerHTML=list.length
+    ?list.map(b=>bookHTML(b,{sel:selected.has(b.id)})).join('')
+    :'<p class="empty">ویترین خالی است. کتاب‌ها را از ورودی ثبت کنید، یا کتابی را که تمام کرده‌اید در برنامه تیک بزنید.</p>';
+  $('#qcount').textContent=fa(list.length);
+  $('#selbar').hidden=!selected.size;
+  $('#selcount').textContent=fa(selected.size);
+}
+function renderBox(){
+  const list=state.box.map(bookOf).filter(Boolean).sort(cmpBook);
+  $('#box').innerHTML=list.length
+    ?list.map(b=>`<div class="shelf-cell">${bookHTML(b,{remove:true})}</div>`).join('')
+    :'<p class="empty" style="color:var(--paper)">قفسه خالی است. از انتشارات کتاب انتخاب کنید و روی قفسه بچینید.</p>';
+  $('#bcount').textContent=fa(list.length);
+}
+function renderMarks(){
+  const list=state.books.filter(b=>!isFinished(b.id)).sort((a,b)=>{
+    const sa=state.box.includes(a.id)?0:1,sb=state.box.includes(b.id)?0:1;
+    return sa-sb||cmpBook(a,b);
+  });
+  $('#marks').innerHTML=list.length?list.map(b=>{
+    const p=pctOf(b);
+    const left=b.pages?Math.max(0,b.pages-(b.cur||0)):0;
+    return `<article class="mark" data-mark="${b.id}">
+      <div class="mc">${coverHTML(b)}</div>
+      <div class="mbody">
+        <strong>${esc(b.title)}</strong>
+        ${b.author?`<small>${esc(b.author)}</small>`:''}
+        <div class="pbar-line"><i style="width:${p}%"></i></div>
+        <span class="pct-txt">${fa(p)}٪ خوانده شده</span>
+        <span class="mnote">${b.pages?`${fa(b.cur||0)} از ${fa(b.pages)} صفحه · ${fa(left)} صفحه مانده`:'تعداد صفحه ثبت نشده؛ از ✎ اضافه کنید'}</span>
+        <div class="mrow">
+          <label>تا صفحه <input type="number" min="0" max="${b.pages||99999}" value="${b.cur||0}" data-cur="${b.id}" inputmode="numeric"></label>
+          <button class="btn small primary" data-act="savecur" data-id="${b.id}">ثبت</button>
+          <button class="btn small" data-act="addpages" data-id="${b.id}" data-n="10">+۱۰ صفحه</button>
+        </div>
+      </div>
+    </article>`;
+  }).join(''):'<p class="empty" style="grid-column:1/-1">همه کتاب‌ها تمام شده‌اند. آفرین!</p>';
+}
+const VIEWS={day:'روزانه',week:'هفتگی',month:'ماهانه',year:'سالانه',list:'چک‌لیست'};
+function renderTabs(){
+  $('#tabs').innerHTML=Object.entries(VIEWS).map(([k,v])=>
+    `<button class="tab${view===k?' on':''}" data-act="view" data-view="${k}" aria-pressed="${view===k}">${v}</button>`).join('');
+}
+function rangeLabel(){
+  if(view==='day')return fmtFull.format(cursor);
+  if(view==='week'||view==='list'){const s=weekStart(cursor);return `${fmtDM.format(s)} تا ${fmtDM.format(addDays(s,6))}`;}
+  if(view==='month')return fmtMonth.format(jStart(cursor));
+  return `سال ${fa(jp(cursor).y)}`;
+}
+function entryHTML(e,showTime){
+  const b=bookOf(e.bookId);if(!b)return '';
+  const meta=[b.author,b.pages?fa(b.pages)+' صفحه':''].filter(Boolean).join(' · ');
+  const p=pctOf(b);
+  return `<div class="entry ${e.done?'done':'pend'}" data-entry="${e.id}">
+    <span class="grip" data-src="entry" data-id="${e.id}" aria-label="جابه‌جایی">⠿</span>
+    <button class="chk" data-act="done" data-id="${e.id}" aria-pressed="${e.done}" aria-label="کتاب تمام شد">${e.done?'✓':''}</button>
+    <div class="ebody"><strong>${esc(b.title)}</strong><small>${esc(meta)}</small><div class="pbar-line"><i style="width:${p}%"></i></div></div>
+    ${showTime?`<input type="time" class="time" value="${e.time}" data-time="${e.id}" aria-label="ساعت">`:`<span class="tm">${fa(e.time)}</span>`}
+    ${e.done?`<button class="ghost" data-act="back" data-id="${e.id}" title="برگرداندن به انتشارات" aria-label="برگرداندن به انتشارات">↩</button>`:''}
+    <button class="ghost" data-act="rm" data-id="${e.id}" title="حذف از برنامه" aria-label="حذف از برنامه">×</button>
+  </div>`;
+}
+function viewDay(){
+  const k=dateKey(cursor),list=dayEntries(k);
+  return `<div class="dz" data-drop="date:${k}">${list.length
+    ?list.map(e=>entryHTML(e,true)).join('')
+    :'<p class="empty">این روز خالی است. کتابی را از قفسه اینجا بکشید.</p>'}</div>`;
+}
+function viewWeek(){
+  const s=weekStart(cursor),today=dateKey(startOfToday());
+  let h='<div class="weekgrid">';
+  for(let i=0;i<7;i++){
+    const d=addDays(s,i),k=dateKey(d),list=dayEntries(k);
+    h+=`<div class="daycol${k===today?' today':''}" data-drop="date:${k}">
+      <button class="dh" data-act="goday" data-date="${k}"><b>${WD[i]}</b><span>${fa(jp(d).d)}</span></button>
+      ${list.map(e=>entryHTML(e,false)).join('')||'<p class="empty small">—</p>'}
+    </div>`;
+  }
+  return h+'</div>';
+}
+function viewMonth(){
+  const st=jStart(cursor),len=jMonthLen(st),lead=wdi(st),today=dateKey(startOfToday());
+  let h='<div class="mhead">'+WD.map(w=>`<span>${w.slice(0,2)}</span>`).join('')+'</div><div class="mgrid">';
+  for(let i=0;i<lead;i++)h+='<div class="mcell blank"></div>';
+  for(let i=0;i<len;i++){
+    const d=addDays(st,i),k=dateKey(d),list=dayEntries(k);
+    h+=`<button class="mcell${k===today?' today':''}" data-drop="date:${k}" data-act="goday" data-date="${k}">
+      <span class="mnum">${fa(jp(d).d)}</span>
+      <span class="dots">${list.slice(0,6).map(e=>`<i class="dot ${e.done?'g':'r'}"></i>`).join('')}</span>
+      ${list.length>6?`<small>+${fa(list.length-6)}</small>`:''}
+    </button>`;
+  }
+  return h+'</div>';
+}
+function viewYear(){
+  let x=jYearStart(cursor),h='<div class="ygrid">';
+  for(let m=0;m<12;m++){
+    const end=addDays(x,jMonthLen(x)),ks=dateKey(x),ke=dateKey(end);
+    const es=state.entries.filter(e=>e.date>=ks&&e.date<ke);
+    const done=es.filter(e=>e.done).length;
+    h+=`<button class="mcard" data-drop="month:${ks}" data-act="gomonth" data-date="${ks}">
+      <b>${fmtMonthName.format(x)}</b><span>${fa(es.length)} کتاب</span><span>${fa(done)} تمام‌شده</span>
+    </button>`;
+    x=end;
+  }
+  return h+'</div>';
+}
+function viewList(){
+  const s=weekStart(cursor);
+  let h='<p class="hint" style="margin-bottom:12px">با تیک زدن، کتاب تمام‌شده و در برنامه سبز می‌شود. دوبار ضربه روی ردیف، آن را به انتشارات برمی‌گرداند.</p>';
+  let any=false;
+  for(let i=0;i<7;i++){
+    const d=addDays(s,i),list=dayEntries(dateKey(d));
+    if(!list.length)continue;
+    any=true;
+    h+=`<section class="lday"><h4>${WD[i]} · ${fmtDM.format(d)}</h4>${list.map(e=>entryHTML(e,false)).join('')}</section>`;
+  }
+  if(!any)h+='<p class="empty">این هفته برنامه‌ای ندارد. از روزانه یا هفتگی کتاب‌ها را روی روزها بکشید.</p>';
+  return h;
+}
+function renderView(){
+  const fn={day:viewDay,week:viewWeek,month:viewMonth,year:viewYear,list:viewList}[view];
+  $('#view').innerHTML=fn();
+}
+function render(){
+  state.books.sort(cmpBook);
+  renderStats();renderPages();renderQueue();renderBox();renderTabs();
+  renderTray();renderMarks();renderLamp();
+  $('#navlabel').textContent=rangeLabel();
+  renderView();
+}
+
+/* ---------- navigation ---------- */
+function step(dir){
+  if(view==='day')cursor=addDays(cursor,dir);
+  else if(view==='week'||view==='list')cursor=addDays(cursor,7*dir);
+  else if(view==='month'){const s=jStart(cursor);cursor=dir>0?addDays(s,jMonthLen(s)):jStart(addDays(s,-1));}
+  else{const ys=jYearStart(cursor);cursor=dir>0?jYearStart(addDays(ys,366)):jYearStart(addDays(ys,-1));}
+  render();
+}
+
+/* ---------- book dialog ---------- */
+function showCover(src){
+  const im=$('#posterPrev');
+  im.hidden=!src;im.src=src||'';
+  $('#rmPoster').hidden=!src;
+}
+function openEdit(id){
+  const b=bookOf(id);if(!b)return;
+  editId=id;coverDraft=undefined;armDel=false;
+  $('#dTitle').value=b.title;
+  $('#dAuthor').value=b.author||'';
+  $('#dTrans').value=b.translator||'';
+  $('#dYear').value=b.year||'';
+  $('#dPages').value=b.pages||'';
+  showCover(b.cover);
+  const d=$('#delBtn');d.textContent='حذف کتاب';d.classList.remove('danger');
+  $('#dlg').showModal();
+}
+function saveBook(){
+  const b=bookOf(editId);if(!b)return;
+  const t=$('#dTitle').value.trim();if(t)b.title=t;
+  b.author=$('#dAuthor').value.trim();
+  b.translator=$('#dTrans').value.trim();
+  b.year=(latin($('#dYear').value).match(/\d{4}/)||[''])[0];
+  const p=parseInt(latin($('#dPages').value),10);
+  b.pages=p>0?p:0;
+  if(b.cur>b.pages&&b.pages>0)b.cur=b.pages;
+  if(coverDraft!==undefined)b.cover=coverDraft;
+  save();$('#dlg').close();render();toast('ذخیره شد');
+}
+function deleteBook(){
+  const d=$('#delBtn');
+  if(!armDel){
+    armDel=true;d.textContent='بار دیگر بزنید تا حذف شود';d.classList.add('danger');
+    setTimeout(()=>{armDel=false;d.textContent='حذف کتاب';d.classList.remove('danger');},3000);
+    return;
+  }
+  state.books=state.books.filter(b=>b.id!==editId);
+  state.box=state.box.filter(id=>id!==editId);
+  state.entries=state.entries.filter(e=>e.bookId!==editId);
+  printed=printed.filter(id=>id!==editId);
+  selected.delete(editId);
+  save();$('#dlg').close();render();toast('کتاب حذف شد');
+}
+
+/* ---------- bookmarks ---------- */
+function setCur(id,val){
+  const b=bookOf(id);if(!b)return;
+  let v=Math.max(0,parseInt(latin(val),10)||0);
+  if(b.pages)v=Math.min(v,b.pages);
+  b.cur=v;
+  save();render();
+  if(b.pages&&v>=b.pages)toast('به آخر کتاب رسیدید؛ حالا در برنامه تیک بزنید');
+  else toast(`تا صفحه ${fa(v)} ثبت شد`);
+}
+
+/* ---------- drag & drop (mouse and touch) ---------- */
+function targetAt(x,y){const el=document.elementFromPoint(x,y);return el?el.closest('[data-drop]'):null;}
+function clearDragUI(){
+  ghost?.remove();ghost=null;
+  overEl?.classList.remove('over');overEl=null;
+  document.body.classList.remove('dragging');
+}
+function handleDrop(d,target){
+  if(d.type==='lamp'){lpDrop(d.id,target);return;}
+  const i=target.indexOf(':');const val=target.slice(i+1);
+  if(d.type==='book'){
+    if(!bookOf(d.id))return;
+    state.entries.push({id:uid(),bookId:d.id,date:val,time:'20:00',done:false});
+    toast(`به ${fmtFull.format(pk(val))} اضافه شد`);
+  }else if(d.type==='entry'){
+    const en=findE(d.id);if(en)en.date=val;
+  }
+  save();render();
+}
+document.addEventListener('pointerdown',e=>{
+  const g=e.target.closest('.grip[data-src]');
+  if(!g||e.button>0)return;
+  const holder=g.closest('.book-c,.entry,.pf');
+  const label=holder?.querySelector('.bk-title,strong,small')?.textContent||'';
+  drag={type:g.dataset.src,id:g.dataset.id,x:e.clientX,y:e.clientY,active:false,label};
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  if(!drag.active){
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+    drag.active=true;
+    ghost=document.createElement('div');
+    ghost.className='ghost-drag';
+    ghost.textContent=drag.label||'کتاب';
+    document.body.appendChild(ghost);
+    document.body.classList.add('dragging');
+  }
+  ghost.style.left=e.clientX+'px';
+  ghost.style.top=e.clientY+'px';
+  const t=targetAt(e.clientX,e.clientY);
+  if(t!==overEl){overEl?.classList.remove('over');overEl=t;overEl?.classList.add('over');}
+});
+document.addEventListener('pointerup',e=>{
+  if(!drag)return;
+  const d=drag;drag=null;
+  if(!d.active)return;
+  const t=targetAt(e.clientX,e.clientY);
+  clearDragUI();
+  suppressClick=true;setTimeout(()=>suppressClick=false,60);
+  if(t)handleDrop(d,t.dataset.drop);
+});
+document.addEventListener('pointercancel',()=>{drag=null;clearDragUI();});
+
+/* ---------- actions ---------- */
+function act(name,el){
+  const id=el.dataset.id;
+  switch(name){
+    case 'page':state.page=el.dataset.page;render();window.scrollTo({top:0});break;
+    case 'view':view=el.dataset.view;render();break;
+    case 'prev':step(-1);break;
+    case 'next':step(1);break;
+    case 'today':cursor=startOfToday();render();break;
+    case 'goday':cursor=pk(el.dataset.date);view='day';render();break;
+    case 'gomonth':cursor=pk(el.dataset.date);view='month';render();break;
+    case 'done':{const en=findE(id);if(en){en.done=!en.done;save();render();if(en.done)toast('کتاب تمام شد؛ از انتشارات و نشانک خارج شد');}break;}
+    case 'back':{const en=findE(id);if(en){en.done=false;save();render();toast('کتاب به انتشارات برگشت');}break;}
+    case 'rm':state.entries=state.entries.filter(e=>e.id!==id);save();render();break;
+    case 'unbox':state.box=state.box.filter(x=>x!==id);save();render();break;
+    case 'edit':openEdit(id);break;
+    case 'tobox':{
+      let n=0;
+      selected.forEach(bid=>{if(!state.box.includes(bid)){state.box.push(bid);n++;}});
+      selected.clear();save();render();
+      toast(`${fa(n)} کتاب روی قفسه چیده شد`);
+      break;
+    }
+    case 'clearsel':selected.clear();render();break;
+    case 'savecur':{const inp=document.querySelector(`[data-cur="${id}"]`);setCur(id,inp?inp.value:0);break;}
+    case 'addpages':{const b=bookOf(id);if(b)setCur(id,(b.cur||0)+(+el.dataset.n||0));break;}
+    case 'addtext':addFromText();break;
+    case 'bulk':$('#bulkInp').click();break;
+    case 'savebook':saveBook();break;
+    case 'delbook':deleteBook();break;
+    case 'rmposter':coverDraft=null;showCover(null);break;
+    case 'closedlg':$('#dlg').close();break;
+  }
+}
+document.addEventListener('click',e=>{
+  if(suppressClick)return;
+  if(e.target.closest('.grip'))return;
+  if(e.target.closest('[data-cur]'))return;
+  const a=e.target.closest('[data-act]');
+  if(a){act(a.dataset.act,a);return;}
+  const t=e.target.closest('#queue .book-c');
+  if(t){
+    const id=t.dataset.book;
+    selected.has(id)?selected.delete(id):selected.add(id);
+    renderQueue();
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-cur]')){
+    setCur(e.target.dataset.cur,e.target.value);
+  }
+});
+document.addEventListener('dblclick',e=>{
+  if(e.target.closest('button,input'))return;
+  const r=e.target.closest('.entry');if(!r)return;
+  const en=findE(r.dataset.entry);
+  if(en&&en.done){en.done=false;save();render();toast('کتاب به انتشارات برگشت');}
+});
+document.addEventListener('change',e=>{
+  const id=e.target.dataset?.time;
+  if(id&&e.target.value){const en=findE(id);if(en){en.time=e.target.value;save();render();}}
+});
+$('#sortSel').addEventListener('change',e=>{state.sort=e.target.value;save();render();});
+$('#posterInp').addEventListener('change',async e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file)return;
+  try{coverDraft=await compress(file);showCover(coverDraft);}
+  catch(err){toast('این تصویر خوانده نشد');}
+});
+$('#bulkInp').addEventListener('change',async e=>{
+  const files=[...e.target.files];e.target.value='';
+  if(!files.length)return;
+  let ok=0;const miss=[];
+  for(const file of files){
+    const base=keyOf(file.name.replace(/\.[^.]+$/,''));
+    const b=state.books.find(x=>keyOf(x.title)===base)||state.books.find(x=>{
+      const t=keyOf(x.title);return base.length>=4&&t.length>=4&&(t.includes(base)||base.includes(t));
+    });
+    if(!b){miss.push(file.name);continue;}
+    try{b.cover=await compress(file);ok++;}catch(err){miss.push(file.name);}
+  }
+  save();render();
+  toast(`${fa(ok)} جلد اضافه شد${miss.length?`، ${fa(miss.length)} فایل با کتابی تطبیق نشد`:''}`);
+});
+
+/* ===== چراغ مطالعه: تیرلیست، تقویم، برترین‌ها و آرشیو کتاب‌های خوانده‌شده ===== */
+const LT=['S','A','B','C','D','F'];
+const LTC={S:'#8a3a2c',A:'#a4502b',B:'#c9a25a',C:'#6f8a5a',D:'#4f6a8a',F:'#7a5a7a'};
+const LMN=ACAL.MN();
+const LWD=['ش','ی','د','س','چ','پ','ج'];
+const LKIND=['کتاب','رمان','مجموعه داستان','شعر','مقاله','دیگر'];
+const LPF=new Intl.DateTimeFormat('fa-IR-u-ca-'+ACAL.cal()+'-nu-latn',{year:'numeric',month:'numeric',day:'numeric',timeZone:'UTC'});
+const lpToday=()=>{const n=ACAL.today();return new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))};
+const lpIso=d=>d.toISOString().slice(0,10);
+const lpParse=s=>new Date(s+'T00:00:00Z');
+const lpSc=n=>fa(n).replace('.','٫');
+const lpBg=u=>`style="background-image:url('${u||''}')"`;
+const lpColor=t=>{let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))|0;return PALC[Math.abs(h)%PALC.length]};
+const lpMini=f=>f.cover?`style="background-image:url('${f.cover}')"`:`style="background:${lpColor(f.title)}"`;
+function lpJ(d){const p={};LPF.formatToParts(d).forEach(x=>p[x.type]=x.value);const n=s=>+String(s).replace(/[۰-۹]/g,c=>P1.indexOf(c));return{y:n(p.relatedYear||p.year),m:n(p.month),d:n(p.day)}}
+function lpJ2G(y,m,d){if(ACAL.sys()==='g')return new Date(Date.UTC(y,m-1,d));let g=new Date(Date.UTC(y+621,2,21)+864e5*((m<7?(m-1)*31:186+(m-7)*30)+d-1));for(let i=0;i<6;i++){const j=lpJ(g),k=(j.y*372+j.m*31+j.d)-(y*372+m*31+d);if(!k)break;g=new Date(+g-864e5*Math.sign(k))}return g}
+const lpFJ=s=>{const j=lpJ(lpParse(s));return fa(j.d)+' '+LMN[j.m-1]+' '+fa(j.y)};
+let LF=[],lpTab='board',lpCy,lpCm,lpSel=null,lpM='m',lpY,lpMo,lpEdit=null,lpDelArm=false;
+const lpDB=new Promise(r=>{try{const q=indexedDB.open('lampdb',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+async function lpLoad(){const d=await lpDB;if(!d)return[];return new Promise(r=>{try{const q=d.transaction('k').objectStore('k').get('films');q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])}catch(e){r([])}})}
+async function lpPersist(){const d=await lpDB;if(!d)return;try{d.transaction('k','readwrite').objectStore('k').put(LF,'films')}catch(e){}}
+async function lpDl(name,data){if(!window.claude&&window.__saveFile){return window.__saveFile(name,data)}try{const d=await claude.use('downloads');if(!d)return toast('دانلود توی این نمایش فعال نیست');await d.save({filename:name,data})}catch(e){if(!e||e.code!='declined')toast('ذخیره نشد')}}
+function lpCap(h){const b=document.createElement('div');b.className='pcap';b.innerHTML=h;document.body.appendChild(b);return b}
+const lpUnhide=x=>{const r=x.querySelector('.pcap');if(r)r.style.left='0'};
+async function lpShot(h,name){toast('در حال ساخت عکس…');const b=lpCap(h);try{await document.fonts.ready;const c=await html2canvas(b,{scale:2,backgroundColor:'#fffaf0',onclone:lpUnhide});b.remove();c.toBlob(x=>lpDl(name,x))}catch(e){b.remove();toast('ساخت عکس ناموفق بود')}}
+async function lpPdf(secs,name,data){toast('در حال ساخت PDF…');const b=lpCap(secs);try{await document.fonts.ready;const{jsPDF}=window.jspdf,d=new jsPDF({unit:'pt',format:'a4'}),W=d.internal.pageSize.getWidth(),H=d.internal.pageSize.getHeight();let y=0;
+for(const s of b.children){const c=await html2canvas(s,{scale:1.5,backgroundColor:'#fffaf0',onclone:lpUnhide});let w=W,h=W*c.height/c.width;if(h>H){w=W*H/h;h=H}if(y&&y+h>H){d.addPage();y=0}d.addImage(c.toDataURL('image/jpeg',.85),'JPEG',(W-w)/2,y,w,h);y+=h}
+if(data)d.setProperties({title:'Lamp',keywords:'LPL1'+btoa(unescape(encodeURIComponent(JSON.stringify(data))))});
+b.remove();lpDl(name,d.output('blob'))}catch(e){b.remove();toast('ساخت PDF ناموفق بود')}}
+const lpCard=f=>`<div class="pf"><div class="lp-w" data-lp="open" data-id="${f.id}">${coverHTML(f)}<b class="lp-sc">${lpSc(f.score)}</b><span class="grip" data-src="lamp" data-id="${f.id}" aria-label="کشیدن">⠿</span></div><small>${esc(f.title)}</small></div>`;
+const lpPer=()=>LF.filter(f=>{const j=lpJ(lpParse(f.date));return j.y===lpY&&(lpM==='y'||j.m===lpMo)}).sort((a,b)=>b.score-a.score||LT.indexOf(a.tier)-LT.indexOf(b.tier)||a.date.localeCompare(b.date));
+const lpTopLabel=()=>lpM==='m'?`${LMN[lpMo-1]} ${fa(lpY)}`:`سال ${fa(lpY)}`;
+const lpListHtml=L=>`<ol class="plist">${L.map((f,i)=>`<li data-lp="open" data-id="${f.id}"><span class="pidx">${fa(i+1)}</span><span class="pmini" ${lpMini(f)}></span><span class="ptt">${esc(f.title)}${f.author?` <small style="color:var(--muted)">· ${esc(f.author)}</small>`:''}</span><span class="pcol" style="background:${LTC[f.tier]}">${f.tier}</span><b>${lpSc(f.score)}</b></li>`).join('')}</ol>`;
+function lpCalH(){
+  if(!lpCy){const j=lpJ(lpToday());lpCy=j.y;lpCm=j.m}
+  const g1=lpJ2G(lpCy,lpCm,1),nx=lpCm==12?lpJ2G(lpCy+1,1,1):lpJ2G(lpCy,lpCm+1,1),n=Math.round((nx-g1)/864e5),off=(g1.getUTCDay()+1)%7;
+  let c=LWD.map(w=>`<div class="pwd">${w}</div>`).join('')+'<div></div>'.repeat(off);
+  for(let i=0;i<n;i++){const s=lpIso(new Date(+g1+864e5*i)),fs=LF.filter(f=>f.date===s);
+    c+=`<button class="pday${s===lpIso(lpToday())?' td':''}${lpSel===s?' sel':''}" data-lp="day" data-d="${s}"><span>${fa(i+1)}</span>${fs.slice(0,2).map(f=>`<u ${lpMini(f)}></u>`).join('')}${fs.length>2?`<em>+${fa(fs.length-2)}</em>`:''}</button>`}
+  const list=lpSel?LF.filter(f=>f.date===lpSel):[];
+  return `<div class="pnav"><button class="btn small" data-lp="cm" data-n="-1">ماه قبل</button><b>${LMN[lpCm-1]} ${fa(lpCy)}</b><button class="btn small" data-lp="cm" data-n="1">ماه بعد</button></div><div class="pcg">${c}</div>${lpSel?`<div class="pdaylist"><h4>${lpFJ(lpSel)}</h4>${list.map(f=>`<div class="prow" data-lp="open" data-id="${f.id}"><span>${esc(f.title)}</span><b class="pcol" style="background:${LTC[f.tier]}">${f.tier}</b><span>${lpSc(f.score)}</span></div>`).join('')||'<p class="hint">کتابی ثبت نشده.</p>'}<button class="btn small" data-lp="newday" data-d="${lpSel}">+ کتاب در این روز</button></div>`:'<p class="hint">روی یک روز بزنید تا کتاب‌های آن روز را ببینید.</p>'}`;
+}
+function lpTopH(){
+  const t=lpJ(lpToday());lpY=lpY||t.y;lpMo=lpMo||t.m;
+  const ys=[...new Set([t.y,lpY,...LF.map(f=>lpJ(lpParse(f.date)).y)])].sort();
+  const ctl=`<div class="prow2"><select data-lp-sel="period"><option value="m"${lpM==='m'?' selected':''}>ماهانه</option><option value="y"${lpM==='y'?' selected':''}>سالانه</option></select>${lpM==='m'?`<select data-lp-sel="mo">${LMN.map((n,i)=>`<option value="${i+1}"${lpMo===i+1?' selected':''}>${n}</option>`).join('')}</select>`:''}<select data-lp-sel="yr">${ys.map(y=>`<option value="${y}"${lpY===y?' selected':''}>${fa(y)}</option>`).join('')}</select></div>`;
+  const L=lpPer();
+  if(!L.length)return ctl+`<p class="hint">کتابی در ${lpTopLabel()} ثبت نشده.</p>`;
+  const w=L[0],avg=Math.round(L.reduce((a,f)=>a+f.score,0)/L.length*10)/10;
+  return ctl+`<div class="pwin">${coverHTML(w)}<div><small>کتاب برتر ${lpTopLabel()}</small><h3 style="margin:2px 0">${esc(w.title)}</h3><p style="margin:2px 0">${lpSc(w.score)} از ۱۰ · رتبه ${w.tier}</p><p class="hint" style="margin:2px 0">${esc(w.line)}</p></div></div>${lpListHtml(L)}<div class="prow2"><span class="hint">${fa(L.length)} کتاب · میانگین نمره ${lpSc(avg)}</span><button class="btn small" data-lp="png">PNG</button><button class="btn small" data-lp="pdftop">PDF</button></div>`;
+}
+function lpArcH(){return `<h3 style="margin:0 0 10px;font-weight:900">آرشیو و پشتیبان</h3><div class="prow2" style="justify-content:center"><button class="btn primary" data-lp="pdf">PDF همه‌چیز</button><button class="btn" data-lp="json">پشتیبان JSON</button><label class="btn">بارگذاری فایل قبلی<input type="file" id="lpimp" accept=".pdf,.json" hidden></label></div><p class="hint" style="text-align:center">PDF و JSON، کتاب‌های چراغ مطالعه را نگه می‌دارند. فایل JSON جلدها را هم دارد و با بارگذاری دوباره، تاریخچه کامل برمی‌گردد.</p>`}
+function renderLamp(){
+  const m=$('#lp-m');if(!m)return;
+  const tabs=[['board','تیرلیست'],['cal','تقویم'],['top','برترین‌ها'],['arc','آرشیو']];
+  let body;
+  if(lpTab==='board')body=`<div class="ptiers">${LT.map(t=>`<div class="ptier"><div class="ptl" style="background:${LTC[t]}">${t}</div><div class="ptz" data-drop="tier:${t}">${LF.filter(f=>f.tier===t).sort((a,b)=>b.score-a.score).map(lpCard).join('')||'<span class="pempty">خالی</span>'}</div></div>`).join('')}</div><p class="hint" style="margin-top:10px">کتاب را با ⠿ به ردیف دیگر بکشید؛ برای جزئیات روی جلد بزنید.</p>`;
+  else if(lpTab==='cal')body=lpCalH();
+  else if(lpTab==='top')body=lpTopH();
+  else body=lpArcH();
+  m.innerHTML=`<div class="ptabs">${tabs.map(([k,l])=>`<button class="tab${lpTab===k?' on':''}" data-lp="tab" data-v="${k}">${l}</button>`).join('')}<button class="btn small primary" data-lp="new">+ کتاب جدید</button></div>${body}`;
+}
+function lpClose(){$('#lmod').hidden=true;lpEdit=null;lpDelArm=false}
+function lpDetail(id){
+  const f=LF.find(x=>x.id===id);if(!f)return;
+  lpEdit=null;
+  const meta=[f.author,f.trn?'مترجم: '+f.trn:'',f.kind,f.pub,f.yr?fa(f.yr):'',f.pg?fa(f.pg)+' صفحه':''].filter(Boolean).map(esc).join(' · ');
+  $('#lmod').innerHTML=`<div class="psheet"><button class="pmod-x" data-lp="close">✕</button><div class="prow2" style="align-items:flex-start;flex-wrap:nowrap"><div style="width:110px;flex:none">${coverHTML(f)}</div><div style="flex:1;min-width:0"><h3>${esc(f.title)}</h3><p class="hint">${lpFJ(f.date)}</p><p class="hint" style="color:var(--ink)">${meta}</p><p><b class="pcol" style="background:${LTC[f.tier]}">${f.tier}</b> <b>${lpSc(f.score)} از ۱۰</b></p></div></div>${f.line?`<p class="pq">${esc(f.line)}</p>`:''}<p class="prev">${esc(f.review)}</p><div class="prow2"><button class="btn primary" data-lp="edit" data-id="${f.id}">ویرایش</button></div></div>`;
+  $('#lmod').hidden=false;
+}
+function lpForm(f,date){
+  lpEdit=f?JSON.parse(JSON.stringify(f)):{id:uid(),title:'',author:'',trn:'',kind:'کتاب',pub:'',yr:'',pg:'',date:date||lpIso(lpToday()),tier:'B',score:7,line:'',review:'',cover:null};
+  const j=lpJ(lpParse(lpEdit.date)),t=lpJ(lpToday()).y,ys=[];for(let y=t-8;y<=t+1;y++)ys.push(y);if(!ys.includes(j.y))ys.push(j.y);
+  const op=(a,v,fn)=>a.map(x=>`<option value="${x}"${x==v?' selected':''}>${fn(x)}</option>`).join(''),rg=n=>[...Array(n)].map((_,i)=>i+1);
+  const ph=`<label class="pph${lpEdit.cover?' on':''}" data-pk="c" ${lpBg(lpEdit.cover)}><span>جلد</span><input type="file" accept="image/*" hidden></label>`;
+  $('#lmod').innerHTML=`<div class="psheet"><button class="pmod-x" data-lp="close">✕</button><h3>${f?'ویرایش کتاب':'کتاب جدید'}</h3>
+  <div class="prow2" style="align-items:flex-start">${ph}<div style="flex:1;min-width:0"><label>نام کتاب</label><input id="lpt" value="${esc(lpEdit.title)}"><label>نویسنده</label><input id="lpa" value="${esc(lpEdit.author)}"><label>مترجم</label><input id="lptr" value="${esc(lpEdit.trn)}"></div></div>
+  <div class="pg3"><div><label>نوع</label><select id="lpk">${op(LKIND,lpEdit.kind,x=>x)}</select></div><div><label>انتشارات</label><input id="lppub" value="${esc(lpEdit.pub)}"></div><div><label>سال نشر</label><input id="lpyr" inputmode="numeric" value="${esc(lpEdit.yr)}"></div></div>
+  <div class="pg3"><div><label>تعداد صفحه</label><input id="lppg" inputmode="numeric" value="${esc(lpEdit.pg)}"></div><div><label>رتبه</label><select id="lpti">${op(LT,lpEdit.tier,x=>x)}</select></div><div><label>نمره (۰ تا ۱۰)</label><input id="lpsc" type="number" min="0" max="10" step="0.1" value="${lpEdit.score}"></div></div>
+  <label>تاریخ خواندن (${ACAL.name()})</label><div class="pg3"><select id="lpfd">${op(rg(31),j.d,fa)}</select><select id="lpfm">${op(rg(12),j.m,x=>LMN[x-1])}</select><select id="lpfy">${op(ys,j.y,fa)}</select></div>
+  <label>یک جمله درباره‌ش</label><input id="lpln" value="${esc(lpEdit.line)}"><label>نقد</label><textarea id="lprv" rows="4">${esc(lpEdit.review)}</textarea>
+  <div class="prow2"><button class="btn primary" data-lp="save" style="flex:1">ذخیره</button>${f?'<button class="btn danger-txt" data-lp="del">حذف</button>':''}</div></div>`;
+  $('#lmod').hidden=false;
+}
+function lpSaveForm(){
+  if(!lpEdit)return;
+  const t=$('#lpt').value.trim();if(!t){toast('نام کتاب را بنویسید');return}
+  lpEdit.title=t;lpEdit.author=$('#lpa').value.trim();lpEdit.trn=$('#lptr').value.trim();
+  lpEdit.kind=$('#lpk').value;lpEdit.pub=$('#lppub').value.trim();
+  lpEdit.yr=(latin($('#lpyr').value).match(/\d{4}/)||[''])[0];
+  const p=parseInt(latin($('#lppg').value),10);lpEdit.pg=p>0?p:'';
+  lpEdit.tier=$('#lpti').value;lpEdit.score=Math.min(10,Math.max(0,+$('#lpsc').value||0));
+  lpEdit.date=lpIso(lpJ2G(+$('#lpfy').value,+$('#lpfm').value,+$('#lpfd').value));
+  lpEdit.line=$('#lpln').value.trim();lpEdit.review=$('#lprv').value.trim();
+  const i=LF.findIndex(f=>f.id===lpEdit.id);i<0?LF.push(lpEdit):LF[i]=lpEdit;
+  lpPersist();lpClose();renderLamp();toast('ذخیره شد');
+}
+function lpDelete(){
+  const b=document.querySelector('[data-lp="del"]');
+  if(!lpDelArm){lpDelArm=true;if(b)b.textContent='بار دیگر بزنید تا حذف شود';setTimeout(()=>{lpDelArm=false;if(b)b.textContent='حذف'},3000);return}
+  LF=LF.filter(f=>f.id!==lpEdit.id);lpPersist();lpClose();renderLamp();toast('کتاب حذف شد');
+}
+function lpDrop(id,target){
+  if(!target.startsWith('tier:'))return;
+  const t=target.slice(5),f=LF.find(x=>x.id===id);if(!f)return;
+  if(f.tier!==t){f.tier=t;lpPersist();renderLamp();toast(`به رتبه ${t} منتقل شد`)}
+}
+const lpFilmSec=f=>`<section style="display:flex;gap:14px;padding:16px;border-bottom:2px solid var(--ink)"><div style="width:120px;flex:none">${coverHTML(f)}</div><div style="flex:1;min-width:0"><h3 style="margin:0">${esc(f.title)} <span class="pcol" style="background:${LTC[f.tier]}">${f.tier}</span> ${lpSc(f.score)}/۱۰</h3><p class="hint">${lpFJ(f.date)} · ${esc(f.author)||'—'}${f.trn?' · مترجم: '+esc(f.trn):''}${f.pub?' · '+esc(f.pub):''}</p>${f.line?`<p class="pq">${esc(f.line)}</p>`:''}<p class="prev">${esc(f.review)}</p></div></section>`;
+function lpExportAll(){
+  if(!LF.length)return toast('اول کتاب اضافه کنید');
+  const L=[...LF].sort((a,b)=>a.date.localeCompare(b.date));
+  const board=LT.map(t=>{const l=LF.filter(f=>f.tier===t);return l.length?`<p><b>${t}:</b> ${l.map(f=>esc(f.title)).join('، ')}</p>`:''}).join('');
+  return lpPdf(`<section style="padding:20px"><h1 style="margin:0">چراغ مطالعه · دفتر کتاب‌های من</h1><p class="hint">${fa(LF.length)} کتاب</p>${board}</section>`+L.map(lpFilmSec).join(''),'lamp-books.pdf',LF.map(f=>({...f,cover:''})));
+}
+async function lpImport(file){try{let a;if(/\.json$/i.test(file.name))a=JSON.parse(await file.text()).films;else{const t=new TextDecoder('latin1').decode(await file.arrayBuffer()),m=t.match(/LPL1([A-Za-z0-9+\/=]+)/);if(!m)throw 0;a=JSON.parse(decodeURIComponent(escape(atob(m[1]))))}
+  a.forEach(x=>{const i=LF.findIndex(f=>f.id===x.id);if(i<0){LF.push(x);return}const o=LF[i];LF[i]={...x,cover:x.cover||o.cover}});
+  await lpPersist();renderLamp();toast(fa(a.length)+' کتاب بازیابی شد')}catch(e){toast('این فایل خوانده نشد')}}
+document.addEventListener('click',e=>{
+  if(suppressClick||e.target.closest('.grip'))return;
+  if(e.target.id==='lmod'){lpClose();return}
+  const el=e.target.closest('[data-lp]');if(!el)return;
+  const id=el.dataset.id;
+  switch(el.dataset.lp){
+    case 'tab':lpTab=el.dataset.v;renderLamp();break;
+    case 'open':lpDetail(id);break;
+    case 'edit':lpForm(LF.find(x=>x.id===id));break;
+    case 'new':lpForm(null);break;
+    case 'newday':lpForm(null,el.dataset.d);break;
+    case 'close':lpClose();break;
+    case 'save':lpSaveForm();break;
+    case 'del':lpDelete();break;
+    case 'day':lpSel=el.dataset.d;renderLamp();break;
+    case 'cm':lpCm+=+el.dataset.n;if(lpCm>12){lpCm=1;lpCy++}if(lpCm<1){lpCm=12;lpCy--}renderLamp();break;
+    case 'png':lpShot(`<section style="padding:20px"><h2>کتاب‌های برتر ${lpTopLabel()}</h2>${lpListHtml(lpPer())}</section>`,'lamp-top.png');break;
+    case 'pdftop':lpPdf(`<section style="padding:20px"><h2>کتاب‌های برتر ${lpTopLabel()}</h2>${lpListHtml(lpPer())}</section>`,'lamp-top.pdf');break;
+    case 'pdf':lpExportAll();break;
+    case 'json':lpDl('lamp-backup.json',JSON.stringify({v:1,films:LF}));break;
+  }
+});
+document.addEventListener('change',async e=>{const t=e.target;
+  if(t.dataset&&t.dataset.lpSel){const v=t.value;if(t.dataset.lpSel==='period')lpM=v;else if(t.dataset.lpSel==='mo')lpMo=+v;else lpY=+v;renderLamp();return}
+  if(t.id==='lpimp'&&t.files[0]){await lpImport(t.files[0]);t.value='';return}
+  if(t.type==='file'&&lpEdit&&t.closest('#lmod')&&t.files[0]){try{const u=await compress(t.files[0]),l=t.closest('.pph');lpEdit.cover=u;l.style.backgroundImage=`url('${u}')`;l.classList.add('on')}catch(err){toast('این تصویر خوانده نشد')}}
+});
+lpLoad().then(a=>{LF=a;renderLamp()});
+
+startIntro();
+load();
+$('#sortSel').value=state.sort;
+render();
+document.body.dataset.page='intro';
+</script>
+
+</body></html>

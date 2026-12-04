@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="دخل و خرج">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F21D03"/><stop offset="1" stop-color="#F86C00"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="#FCD703"/>
+<g stroke="#000" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
+<!-- wallet back -->
+<rect x="96" y="214" width="320" height="192" rx="34" fill="url(#g)"/>
+<!-- coin -->
+<circle cx="256" cy="176" r="64" fill="#FCD703"/>
+<circle cx="256" cy="176" r="42" fill="#F86C00" stroke-width="9"/>
+<path d="M232 150a34 34 0 0 1 48-10" fill="none" stroke="#fff" stroke-width="9"/><circle cx="256" cy="176" r="9" fill="#000" stroke="none"/>
+<!-- wallet front flap -->
+<path d="M96 262h250a36 36 0 0 1 36 36v72a36 36 0 0 1-36 36H130a34 34 0 0 1-34-34z" fill="#fff"/>
+<path d="M130 262h216" stroke="none"/>
+<rect x="318" y="298" width="98" height="64" rx="26" fill="#FCD703"/>
+<circle cx="350" cy="330" r="9" fill="#000" stroke="none"/>
+<!-- stitches -->
+<path d="M126 392h170" fill="none" stroke-width="6" stroke-dasharray="4 18"/>
+<!-- in / out arrows -->
+<circle cx="132" cy="128" r="46" fill="#fff"/><path d="M132 152V104M110 124l22-22 22 22" fill="none" stroke-width="14"/>
+<circle cx="380" cy="128" r="46" fill="#fff"/><path d="M380 104v48M358 132l22 22 22-22" fill="none" stroke-width="14"/>
+</g>
+</svg>
